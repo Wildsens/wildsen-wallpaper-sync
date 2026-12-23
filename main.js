@@ -64,12 +64,22 @@ class WildsenSync extends Plugin {
     modal.contentEl.createEl('p',{text:'Enter the 64-character local pairing code. It is stored only in this device\'s Obsidian profile.'});
     const input=modal.contentEl.createEl('input',{type:'password',placeholder:'Pairing code',attr:{maxlength:'64','aria-label':'Local pairing code'}});
     input.style.width='100%';const submit=modal.contentEl.createEl('button',{text:'Pair wallpaper',cls:'mod-cta'});submit.style.marginTop='12px';
+    const receiveStatus=modal.contentEl.createEl('p',{text:'Ready to receive a code from the wallpaper for two minutes. Confirm that the last 8 characters below match the wallpaper before pairing.',attr:{role:'status'}});
+    let received=false;
+    const receiver={expires:Date.now()+120000,accept:code=>{
+      if(received)return false;
+      received=true;input.value=code;receiveStatus.setText('Code received. Check the last 8 characters on the wallpaper: '+code.slice(-8)+'. Click Pair wallpaper only if they match.');
+      return true;
+    }};
+    this.pairingReceiver=receiver;
+    modal.onClose=()=>{if(this.pairingReceiver===receiver)this.pairingReceiver=null;input.value='';};
+
     const save=()=>{const code=input.value.trim();if(!/^[a-f0-9]{64}$/.test(code)){new Notice('Enter a valid 64-character pairing code.');return;}
       try{localStorage.setItem(this.storageKey,code);}catch{new Notice('Unable to store the pairing code locally.');return;}
       this.config.token=code;input.value='';modal.close();new Notice('Wallpaper paired on this PC.');};
     submit.addEventListener('click',save);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save();}});modal.open();input.focus();
   }
-  onunload(){if(this.server){this.server.close();this.server.closeAllConnections?.();this.server=null;}}
+  onunload(){this.pairingReceiver=null;if(this.server){this.server.close();this.server.closeAllConnections?.();this.server=null;}}
   async resolveToday(){
     let cfg={};try{cfg=JSON.parse(await this.app.vault.adapter.read(normalizePath(this.app.vault.configDir+'/daily-notes.json')));}catch{}
     const day=moment().format('YYYY-MM-DD'),filename=moment().format(typeof cfg.format==='string'&&cfg.format?cfg.format:'YYYY-MM-DD');
@@ -85,6 +95,18 @@ class WildsenSync extends Plugin {
     if(!allowed||req.headers.host!==`127.0.0.1:${this.config.port}`)return send(403,{error:'Local requests only.'});
     if(origin==='null')res.setHeader('Access-Control-Allow-Origin','null');res.setHeader('Vary','Origin');
     if(req.method==='OPTIONS'){res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization');res.setHeader('Access-Control-Allow-Private-Network','true');res.statusCode=204;return res.end();}
+    // This unauthenticated endpoint accepts only a candidate code, never reads anything
+    // and never changes credentials. It exists only while the user opens the pairing modal.
+    if(req.method==='POST'&&req.url==='/pair-request'){
+      const receiver=this.pairingReceiver;
+      if(!receiver||Date.now()>receiver.expires)return send(409,{error:'Open the Obsidian pairing command first.'});
+      if(!String(req.headers['content-type']||'').startsWith('application/json'))return send(415,{error:'JSON required.'});
+      try{let raw='';for await(const chunk of req){raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>256){send(413,{error:'Request too large.'});req.destroy();return;}}
+      const body=JSON.parse(raw);if(!body||typeof body.code!=='string'||!/^[a-f0-9]{64}$/.test(body.code))return send(400,{error:'Invalid pairing code.'});
+      if(this.pairingReceiver!==receiver||Date.now()>receiver.expires||!receiver.accept(body.code))return send(409,{error:'Reopen the Obsidian pairing command to receive another code.'});
+      return send(200,{received:true});
+      }catch{return send(400,{error:'Invalid pairing request.'});}
+    }
     const supplied=Buffer.from(req.headers.authorization||'');const expected=Buffer.from('Bearer '+this.config.token);if(supplied.length!==expected.length||!crypto.timingSafeEqual(supplied,expected))return send(401,{error:'Not paired.'});
     try{
       if(req.method==='GET'&&req.url==='/tasks')return send(200,await this.readState());
