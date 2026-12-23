@@ -38,7 +38,7 @@ function change(text,body){
 
 class TaskModal extends Modal {
   constructor(plugin){super(plugin.app);this.plugin=plugin;this.current=null;}
-  onOpen(){this.titleEl.setText('Wallpaper tasks');const body=this.contentEl;body.empty();body.createEl('p',{text:'Add a task using your physical keyboard. It goes into today's daily note.'});this.input=body.createEl('input',{type:'text',placeholder:'New task:',attr:{maxlength:'160','aria-label':'New daily task'}});this.input.style.width='100%';const add=body.createEl('button',{text:'Add task',cls:'mod-cta'});add.style.marginTop='10px';const refresh=body.createEl('button',{text:'Refresh'});refresh.style.margin='10px';this.status=body.createEl('p',{attr:{role:'status'}});this.list=body.createDiv();const submit=async()=>{const label=this.input.value.trim();if(!label||!this.current)return;add.disabled=true;try{this.current=await this.plugin.mutate({action:'add',text:label,revision:this.current.revision});this.input.value='';this.render();this.status.setText('Added to today's note.');}catch(e){this.status.setText(e.message);await this.refresh();}finally{add.disabled=false;this.input.focus();}};add.addEventListener('click',submit);this.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});refresh.addEventListener('click',()=>this.refresh());this.refresh();this.input.focus();}
+  onOpen(){this.titleEl.setText('Wallpaper tasks');const body=this.contentEl;body.empty();body.createEl('p',{text:'Add a task using your physical keyboard. It goes into today\'s daily note.'});this.input=body.createEl('input',{type:'text',placeholder:'New task:',attr:{maxlength:'160','aria-label':'New daily task'}});this.input.style.width='100%';const add=body.createEl('button',{text:'Add task',cls:'mod-cta'});add.style.marginTop='10px';const refresh=body.createEl('button',{text:'Refresh'});refresh.style.margin='10px';this.status=body.createEl('p',{attr:{role:'status'}});this.list=body.createDiv();const submit=async()=>{const label=this.input.value.trim();if(!label||!this.current)return;add.disabled=true;try{this.current=await this.plugin.mutate({action:'add',text:label,revision:this.current.revision});this.input.value='';this.render();this.status.setText('Added to today\'s note.');}catch(e){this.status.setText(e.message);await this.refresh();}finally{add.disabled=false;this.input.focus();}};add.addEventListener('click',submit);this.input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit();}});refresh.addEventListener('click',()=>this.refresh());this.refresh();this.input.focus();}
   async refresh(){try{this.current=await this.plugin.readState();this.render();this.status.setText(this.current.day);}catch(e){this.status.setText(e.message);this.current=null;this.list.empty();}}
   render(){this.list.empty();if(!this.current.tasks.length)this.list.createEl('p',{text:'No tasks today.'});for(const t of this.current.tasks){const row=this.list.createEl('label');row.style.display='flex';row.style.alignItems='center';row.style.gap='8px';row.style.padding='6px 0';const cb=row.createEl('input',{type:'checkbox'});cb.checked=t.done;row.createSpan({text:t.text});cb.addEventListener('change',async()=>{cb.disabled=true;try{this.current=await this.plugin.mutate({action:'toggle',id:t.id,done:cb.checked,revision:this.current.revision});this.render();}catch(e){this.status.setText(e.message);await this.refresh();}});}}
   onClose(){this.contentEl.empty();}
@@ -61,7 +61,7 @@ class WildsenSync extends Plugin {
   }
   pairingModal(){
     const modal=new Modal(this.app);modal.titleEl.setText('Pair local wallpaper');
-    modal.contentEl.createEl('p',{text:'Enter the 64-character local pairing code. It is stored only in this device's Obsidian profile.'});
+    modal.contentEl.createEl('p',{text:'Enter the 64-character local pairing code. It is stored only in this device\'s Obsidian profile.'});
     const input=modal.contentEl.createEl('input',{type:'password',placeholder:'Pairing code',attr:{maxlength:'64','aria-label':'Local pairing code'}});
     input.style.width='100%';const submit=modal.contentEl.createEl('button',{text:'Pair wallpaper',cls:'mod-cta'});submit.style.marginTop='12px';
     const save=()=>{const code=input.value.trim();if(!/^[a-f0-9]{64}$/.test(code)){new Notice('Enter a valid 64-character pairing code.');return;}
@@ -74,8 +74,8 @@ class WildsenSync extends Plugin {
     let cfg={};try{cfg=JSON.parse(await this.app.vault.adapter.read(normalizePath(this.app.vault.configDir+'/daily-notes.json')));}catch{}
     const day=moment().format('YYYY-MM-DD'),filename=moment().format(typeof cfg.format==='string'&&cfg.format?cfg.format:'YYYY-MM-DD');
     const path=normalizePath((cfg.folder?cfg.folder+'/':'')+filename+'.md');let file=this.app.vault.getAbstractFileByPath(path);
-    if(!(file instanceof TFile)){const matches=this.app.vault.getMarkdownFiles().filter(f=>f.basename===day);if(matches.length===1)file=matches[0];else throw issue(404,'Open today's daily note in Obsidian first.');}
-    if(!(file instanceof TFile)||file.extension!=='md')throw issue(404,'Today's daily note is unavailable.');return {file,day};
+    if(!(file instanceof TFile)){const matches=this.app.vault.getMarkdownFiles().filter(f=>f.basename===day);if(matches.length===1)file=matches[0];else throw issue(404,'Open today\'s daily note in Obsidian first.');}
+    if(!(file instanceof TFile)||file.extension!=='md')throw issue(404,'Today\'s daily note is unavailable.');return {file,day};
   }
   async readState(){const {file,day}=await this.resolveToday();return state(await this.app.vault.read(file),day);}
   async mutate(body){const {file,day}=await this.resolveToday();if(body.day&&body.day!==day)throw issue(409,'The daily note changed. Refresh and try again.');const updated=await this.app.vault.process(file,text=>change(text,body));return state(updated,day);}
@@ -95,7 +95,7 @@ class WildsenSync extends Plugin {
         return send(200,await this.mutate(body));
       }
       return send(404,{error:'Not found.'});
-    }catch(e){return send(e.status||500,{error:e.status?e.message:'Could not access today's daily note.'});}
+    }catch(e){return send(e.status||500,{error:e.status?e.message:'Could not access today\'s daily note.'});}
   }
 }
 module.exports=WildsenSync;
