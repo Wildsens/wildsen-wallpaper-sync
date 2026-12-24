@@ -2,6 +2,8 @@
 
 Optional local bridge for **WILDSEN | Daily HUD** in Wallpaper Engine. It reads and updates checkboxes in today's Obsidian daily note on the same Windows PC. The wallpaper's local checklist also works without this plugin.
 
+![Wallpaper Sync illustrated interface preview (demo data)](images/preview.svg)
+
 ## Requirements
 
 - Obsidian Desktop (Windows), version 1.5 or newer.
