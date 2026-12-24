@@ -10,11 +10,13 @@ Optional local bridge for **WILDSEN | Daily HUD** in Wallpaper Engine. It reads 
 
 ## Quick setup
 
-**1. Install the plugin.** Download [main.js](https://raw.githubusercontent.com/Wildsens/wildsen-wallpaper-sync/main/main.js) and [manifest.json](https://raw.githubusercontent.com/Wildsens/wildsen-wallpaper-sync/main/manifest.json). Put both files in `.obsidian/plugins/wildsen-wallpaper-sync/` inside your vault. In Obsidian, enable Wildsen Wallpaper Sync in Settings > Community plugins.
+![Illustrated pairing guide](images/quick-start.svg)
+
+**1. Install the plugin.** Download [main.js](https://github.com/Wildsens/wildsen-wallpaper-sync/releases/latest/download/main.js) and [manifest.json](https://github.com/Wildsens/wildsen-wallpaper-sync/releases/latest/download/manifest.json). Put both files in `.obsidian/plugins/wildsen-wallpaper-sync/` inside your vault. In Obsidian, enable Wildsen Wallpaper Sync in Settings > Community plugins.
 
 **2. Open today's note.** Enable the built-in Daily Notes plugin and open or create today's daily note.
 
-**3. Pair once.** Open the Obsidian command palette (Ctrl+P) and run **Pair wallpaper with local code**. In [Daily HUD](https://steamcommunity.com/sharedfiles/filedetails/?id=3861554113), open LOCAL SYNC / SETTINGS and choose **Pair local Obsidian**. On the current wallpaper version, if Copy code fails, select **Send to Obsidian**. Match the last eight characters in both windows, click **Pair wallpaper** in Obsidian, then **Connect** in Daily HUD.
+**3. Pair once.** Open the Obsidian command palette (Ctrl+P) and run **Pair wallpaper with local code**. In [Daily HUD](https://steamcommunity.com/sharedfiles/filedetails/?id=3861554113), open LOCAL SYNC / SETTINGS and choose **Pair local Obsidian**. Select **Send to Obsidian**. If your older wallpaper shows a Copy button, ignore it. Match the last eight characters in both windows, click **Pair wallpaper** in Obsidian, then **Connect** in Daily HUD.
 
 Keep Obsidian open while the wallpaper syncs. To add a task with the keyboard, run **Open synchronized task editor** in Obsidian.
 
