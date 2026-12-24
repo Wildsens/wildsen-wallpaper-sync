@@ -8,23 +8,15 @@ Optional local bridge for **WILDSEN | Daily HUD** in Wallpaper Engine. It reads 
 - An existing vault with the Daily Notes core plugin enabled and a daily note opened or created for today's date.
 - WILDSEN | Daily HUD installed in Wallpaper Engine. The web wallpaper and this Obsidian plugin are separate. No Android app is included.
 
-## Manual installation
+## Quick setup
 
-1. Download `manifest.json` and `main.js` from this repository (use the Raw download for each file).
-2. Open your vault folder in your file manager. Create `.obsidian/plugins/wildsen-wallpaper-sync/` if it doesn't exist.
-3. Put the two files directly inside that folder. Do not put them inside an extra nested repository folder.
-4. In Obsidian, open Settings → Community plugins. Enable **Wildsen Wallpaper Sync**. Review the source before enabling a manually installed plugin.
-5. Open or create today's daily note through the Daily Notes command.
+**1. Install the plugin.** Download [main.js](https://raw.githubusercontent.com/Wildsens/wildsen-wallpaper-sync/main/main.js) and [manifest.json](https://raw.githubusercontent.com/Wildsens/wildsen-wallpaper-sync/main/manifest.json). Put both files in `.obsidian/plugins/wildsen-wallpaper-sync/` inside your vault. In Obsidian, enable Wildsen Wallpaper Sync in Settings > Community plugins.
 
-## Pair Wallpaper Engine and Obsidian
+**2. Open today's note.** Enable the built-in Daily Notes plugin and open or create today's daily note.
 
-1. In Obsidian open the command palette and run **Pair wallpaper with local code**. Leave the pairing dialog open.
-2. In Daily HUD expand LOCAL SYNC / SETTINGS, click **Pair local Obsidian**, then **Copy code**. A random 64-character pairing code is generated.
-3. If copying is supported, paste the code in Obsidian. Wallpaper Engine may block clipboard access: in that case choose **Send to Obsidian** and the local bridge fills the code in the already-open dialog. Compare the last eight characters shown in both places and click **Pair wallpaper** only if they match. Do not post or share the code.
-4. Return to Daily HUD and click **Connect**.
-5. The wallpaper displays today's tasks. Changes use a revision check and are rejected if the note changed; refresh, then retry.
+**3. Pair once.** Open the Obsidian command palette (Ctrl+P) and run **Pair wallpaper with local code**. In [Daily HUD](https://steamcommunity.com/sharedfiles/filedetails/?id=3861554113), open LOCAL SYNC / SETTINGS and choose **Pair local Obsidian**. On the current wallpaper version, if Copy code fails, select **Send to Obsidian**. Match the last eight characters in both windows, click **Pair wallpaper** in Obsidian, then **Connect** in Daily HUD.
 
-The Obsidian command **Open synchronized task editor** allows typing a new task using your physical keyboard.
+Keep Obsidian open while the wallpaper syncs. To add a task with the keyboard, run **Open synchronized task editor** in Obsidian.
 
 ## Security and privacy
 
